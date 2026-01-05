@@ -11,11 +11,8 @@ ENV TS_ROUTES=10.0.0.0/8
 
 CMD ["/bin/sh", "-lc", "\
   mkdir -p ${TS_STATE_DIR} && \
-  # Start tailscaled in the background
-  tailscaled --state=${TS_STATE_DIR}/tailscaled.state --tun=userspace-networking & \
-  sleep 5 && \
-  # Authenticate and start advertising the Render network
+  tailscaled --state=${TS_STATE_DIR}/tailscaled.state --tun=userspace-networking --socks5-server=localhost:1055 & \
+  sleep 2 && \
   tailscale up --authkey=${TS_AUTHKEY} --advertise-routes=${TS_ROUTES} --accept-dns=false ${TS_EXTRA_ARGS} && \
-  # Keep the container alive
-  tail -f /dev/null \
-"]
+  wait" \
+]
